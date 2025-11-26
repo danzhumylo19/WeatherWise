@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/style.css">
+
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherWise</title>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="location-box">
+            <div class="location-icon">📍</div>
+
+            <div class="location-text">
+                <span>Cork</span>
+                <span><%=date%></span>
+            </div>
+        </div>
+
+        <div class="top-buttons">
+            <div class="btn">👤 Sign Up / Sign In</div>
+            <div style="width: 2px; height: 50px; background: #c17878;"></div>
+            <div class="btn">⚙️ Settings</div>
+        </div>
+    </div>
+
+
+    <div class="weather-card">
+        <div class="weather-title">Current Weather</div>
+        <div class="temp"><%=currentWeather.currentTemp%>°C</div>
+        <div class="condition"><%=currentWeather.weatherStatus%></div>
+        <div class="divider"></div>
+        <div class="details">
+            <div>Feels like</div> <div><%=currentWeather.apparentTemp%>°C</div>
+            <div>High / Low</div> <div><%=currentWeather.minTemp%> °C/ <%=currentWeather.maxTemp%>°C</div>
+            <div>Chance of Rain</div> <div><%=currentWeather.precipitationProb%>%</div>
+        </div>
+        <!-- Weather icon -->
+        <div class="weather-icon">☁️</div>
+
+    </div>
+
+    <div class="mascot">
+        <img src="/icon.png" alt="mascot">
+    </div>
+
+    <!-- 7 DAY FORECAST -->
+    <div class="forecast-card">
+        <div class="forecast-title">7 Day Forecast</div>
+        <div class="forecast-row">
+			<% dailyForecast.forEach(day => { %>
+				<div class="forecast-day">
+					<%= day.dayName %><br>
+					<div class="forecast-day-icon"><%= day.icon %></div>
+					<div class="forecast-temps"><%= day.maxTemp %>°<br><%= day.minTemp %>°</div>
+				</div>
+			<% }); %>
+
+        </div>
+
+    </div>
+
+    <!-- RADAR MAP -->
+    <div id="radar-container">
+
+		<h2 class="radar-title">Radar Map</h2>
+
+		<div id="radar-controls">
+			<button data-layer="precipitation_new" class="active">Precipitation</button>
+			<button data-layer="clouds_new">Clouds</button>
+			<button data-layer="wind_new">Wind</button>
+			<button data-layer="temp_new">Temperature</button>
+			<button data-layer="pressure_new">Pressure</button>
+		</div>
+
+		<div id="map"></div>
+
+	</div>
+
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<script>
+		const API_KEY = `<%= apiKey >`
+		const map = L.map('map').setView([51.8980, -8.4706], 10);
+		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: "© OpenStreetMap"
+		}).addTo(map);
+
+		let weatherLayer;
+
+		function setLayer(type, buttonEl) {
+			if (weatherLayer) map.removeLayer(weatherLayer);
+
+			weatherLayer = L.tileLayer(
+			`https://tile.openweathermap.org/map/${type}/{z}/{x}/{y}.png?appid=${API_KEY}`,
+			{ opacity: 0.65 }
+			);
+			weatherLayer.addTo(map);
+
+			document.querySelectorAll("#radar-controls button").forEach(btn => btn.classList.remove("active"));
+			if (buttonEl) buttonEl.classList.add("active");
+		}
+
+		document.querySelectorAll("#radar-controls button").forEach(btn => {
+			btn.addEventListener("click", () => {
+			const layer = btn.getAttribute("data-layer");
+			setLayer(layer, btn);
+			});
+		});
+
+		setLayer("precipitation_new", document.querySelector("button[data-layer='precipitation_new']"));
+	</script>
+</body>
+</html>
